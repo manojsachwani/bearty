@@ -101,6 +101,14 @@ Your own Typography settings, and which theme Bear had selected, are saved befor
 
 A Bear update puts back Bear's own themes and removes fonts bearty added. bearty keeps a copy of every theme it installed, notices when any are gone, and offers **Re-apply** as the first choice when you next run it. That puts all of them back. You can also run `bearty reapply`.
 
+To be told when it happens, turn on the notice:
+
+```bash
+bearty notify on
+```
+
+bearty then checks at login and every hour, and posts one macOS notification per Bear update that removes your themes. It only reads files, and it can't re-apply by itself because that needs your password. macOS shows the notification as coming from Script Editor. `bearty notify off` removes it; do that before uninstalling bearty.
+
 ### Capture and import
 
 **Capture one of Bear's themes** turns any theme in Bear's list into a bearty theme you can edit, including one you installed earlier. **Import a .theme file** does the same for a file someone shared. Everything bearty can edit becomes a normal setting; anything else is kept exactly as it was, so the captured theme matches the original. (bearty's tests capture all of Bear's built-in themes and check they come out identical.)
@@ -183,6 +191,8 @@ bearty export "E-Paper" -o e-paper.theme      # write a .theme file (and e-paper
 bearty capture "Solarized Light" --name Sol   # one of Bear's themes → a bearty theme
 bearty import ~/Downloads/shared.theme        # a .theme file → a bearty theme
 bearty reapply                                # put your themes back after a Bear update
+bearty check                                  # see if a Bear update removed your themes
+bearty notify on                              # get a notification when that happens
 bearty restore Notes --remove-fonts           # put Bear's original back
 ```
 

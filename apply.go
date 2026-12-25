@@ -13,6 +13,7 @@ import (
 	"github.com/manojsachwani/bearty/internal/fonts"
 	"github.com/manojsachwani/bearty/internal/install"
 	"github.com/manojsachwani/bearty/internal/library"
+	"github.com/manojsachwani/bearty/internal/notice"
 	"github.com/manojsachwani/bearty/internal/theme"
 	"github.com/manojsachwani/bearty/internal/ui"
 )
@@ -370,7 +371,11 @@ func finish(restart, wasRunning bool) {
 	default:
 		fmt.Println("Open Bear to see the theme.")
 	}
-	fmt.Println("If a Bear update removes it, run bearty again and choose Re-apply, or run `bearty reapply`.")
+	if notice.Enabled() {
+		fmt.Println("If a Bear update removes it, bearty will tell you.")
+		return
+	}
+	fmt.Println("If a Bear update removes it, run `bearty reapply`. To be told when that happens, run `bearty notify on`.")
 }
 
 // installedPath is where the install record lives.

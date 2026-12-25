@@ -33,6 +33,8 @@ Usage:
   bearty import <file.theme> [--name <name>]
                                   turn a .theme file into a bearty theme
   bearty reapply [--no-restart]   put back your themes after a Bear update
+  bearty check                    see if a Bear update removed your themes
+  bearty notify [on|off]          get a notification when that happens
   bearty restore <bear theme> [--remove-fonts] [--keep-settings]
                                   put Bear's original theme back
   bearty help | version
@@ -195,6 +197,23 @@ func runCommand(name string, args []string) error {
 			return err
 		}
 		return reapply(!*noRestart)
+
+	case "check":
+		notify := fs.Bool("notify", false, "post a notification instead of printing")
+		if _, err := parse(fs, args); err != nil {
+			return err
+		}
+		return check(*notify)
+
+	case "notify":
+		pos, err := parse(fs, args)
+		if err != nil {
+			return err
+		}
+		if len(pos) > 1 {
+			return fmt.Errorf("use `bearty notify on` or `bearty notify off`")
+		}
+		return setNotify(strings.Join(pos, ""))
 
 	case "restore":
 		removeFonts := fs.Bool("remove-fonts", false, "also remove fonts bearty added to Bear")
