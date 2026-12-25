@@ -241,8 +241,11 @@ func contrastWarnings(o theme.Options) string {
 			continue
 		}
 		if r := theme.Contrast(c.fg, c.bg); r < c.min {
-			lines = append(lines, fmt.Sprintf("⚠ %s is hard to read (%.1f:1)", c.what, r))
+			lines = append(lines, fmt.Sprintf("⚠ %s: hard to read (%.1f:1)", c.what, r))
 		}
+	}
+	if len(lines) == 0 {
+		return ""
 	}
 	if len(lines) > 2 {
 		lines = append(lines[:2], fmt.Sprintf("⚠ and %d more", len(lines)-2))

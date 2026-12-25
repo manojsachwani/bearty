@@ -44,7 +44,7 @@ var typographyKeys = []struct{ key, typ string }{
 func num(v float64) string { return strconv.FormatFloat(v, 'f', -1, 64) }
 
 // TypographyPrefs are Bear's typography settings for a theme. Settings the
-// theme leaves at Bear's default are not changed.
+// theme doesn't set are left out; see WithOwnTypography.
 func TypographyPrefs(o theme.Options) []Pref {
 	lh := o.Type.LineHeight
 	if lh == 0 {
@@ -120,7 +120,7 @@ func BackupTypography(path string) (created bool, err error) {
 	return true, os.WriteFile(path, append(b, '\n'), 0o644)
 }
 
-// ApplyTypography writes the settings to Bear.
+// ApplyTypography writes the settings to Bear, clearing ones marked missing.
 func ApplyTypography(prefs []Pref) error {
 	for _, p := range prefs {
 		if err := writePref(p); err != nil {
@@ -130,30 +130,56 @@ func ApplyTypography(prefs []Pref) error {
 	return nil
 }
 
-// RestoreTypography puts back the settings saved by BackupTypography and
-// removes the backup.
-func RestoreTypography(path string) error {
+// WithOwnTypography adds the typography settings missing from prefs, with the
+// user's own values from the backup at path. Without this, spacing set by one
+// theme would carry over to the next.
+func WithOwnTypography(prefs []Pref, path string) ([]Pref, error) {
+	saved, err := readPrefs(path)
+	if err != nil {
+		return nil, err
+	}
+	set := map[string]bool{"SFAppThemeName": true, "SFAppDarkThemeName": true} // not typography
+	for _, p := range prefs {
+		set[p.Key] = true
+	}
+	for _, p := range saved {
+		if !set[p.Key] {
+			prefs = append(prefs, p)
+		}
+	}
+	return prefs, nil
+}
+
+func readPrefs(path string) ([]Pref, error) {
 	b, err := os.ReadFile(path)
 	if err != nil {
-		return err
+		return nil, err
 	}
 	var prefs []Pref
 	if err := json.Unmarshal(b, &prefs); err != nil {
-		return fmt.Errorf("read %s: %w", path, err)
+		return nil, fmt.Errorf("read %s: %w", path, err)
 	}
-	for _, p := range prefs {
-		if p.Missing {
-			exec.Command("defaults", "delete", BearDefaults, p.Key).Run() // absent already is fine
-			continue
-		}
-		if err := writePref(p); err != nil {
-			return err
-		}
+	return prefs, nil
+}
+
+// RestoreTypography puts back the settings saved by BackupTypography and
+// removes the backup.
+func RestoreTypography(path string) error {
+	prefs, err := readPrefs(path)
+	if err != nil {
+		return err
+	}
+	if err := ApplyTypography(prefs); err != nil {
+		return err
 	}
 	return os.Remove(path)
 }
 
 func writePref(p Pref) error {
+	if p.Missing {
+		exec.Command("defaults", "delete", BearDefaults, p.Key).Run() // absent already is fine
+		return nil
+	}
 	flag := map[string]string{"string": "-string", "int": "-int", "float": "-float"}[p.Type]
 	if flag == "" {
 		return fmt.Errorf("unknown type %q for %s", p.Type, p.Key)

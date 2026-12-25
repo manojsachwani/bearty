@@ -296,3 +296,14 @@ func TestCaptureFromStartScreen(t *testing.T) {
 		t.Errorf("import: %+v %v", s, err)
 	}
 }
+
+func TestBuiltinsPassContrastCheck(t *testing.T) {
+	for _, b := range library.Builtins {
+		if w := contrastWarnings(b.Options()); w != "" {
+			t.Errorf("%s:\n%s", b.Name, w)
+		}
+	}
+	if w := contrastWarnings(defaults().Options()); w != "" {
+		t.Errorf("a new theme starts with warnings:\n%s", w)
+	}
+}

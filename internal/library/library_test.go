@@ -107,6 +107,7 @@ func TestPaperProMatchesOriginal(t *testing.T) {
 			pro = b
 		}
 	}
+	pro.Ink = "#CF5624" // the design's ink; the built-in's is deeper, for contrast
 	got, err := theme.Build(pro.Options()).JSON()
 	if err != nil {
 		t.Fatal(err)
@@ -143,6 +144,7 @@ func TestAllTheseThingsMatchesOriginal(t *testing.T) {
 			b = s
 		}
 	}
+	b.Headings, b.Sidebar.Text = "#1E7115", "#3D4F74" // the design's; the built-in's are deeper, for contrast
 	out, err := theme.Build(b.Options()).JSON()
 	if err != nil {
 		t.Fatal(err)

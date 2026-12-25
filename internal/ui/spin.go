@@ -65,7 +65,7 @@ func Spin(title string, task func() error) error {
 	m := spinModel{
 		spinner: spinner.New(
 			spinner.WithSpinner(spinner.Dot),
-			spinner.WithStyle(lipgloss.NewStyle().Foreground(lipgloss.Color(theme.Inks[0].Hex))),
+			spinner.WithStyle(lipgloss.NewStyle().Foreground(lipgloss.Color(theme.Pumpkin))),
 		),
 		title: title,
 		task:  task,

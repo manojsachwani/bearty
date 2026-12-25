@@ -13,6 +13,8 @@ import (
 
 func fakeBear(t *testing.T) {
 	t.Helper()
+	t.Setenv("HOME", t.TempDir()) // never touch the real backups
+	t.Setenv("XDG_CONFIG_HOME", "")
 	old := BearApp
 	BearApp = t.TempDir()
 	t.Cleanup(func() { BearApp = old })
@@ -171,9 +173,9 @@ func TestInstalledUndone(t *testing.T) {
 	}
 	in := Installed{Theme: "Mine", Light: light, Fonts: []string{"Inkina-Regular.otf"}}
 	path := filepath.Join(dir, "installed.json")
-	SaveInstalled(path, in)
-	got, ok := LoadInstalled(path)
-	if !ok || got.Theme != "Mine" || got.Undone() {
+	SaveRecord(path, Record{Installed: in})
+	got := LoadRecord(path).Installed
+	if got.Theme != "Mine" || got.Undone() {
 		t.Fatalf("fresh install should not look undone: %+v", got)
 	}
 	// A Bear update puts the original theme back.

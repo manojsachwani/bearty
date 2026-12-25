@@ -769,7 +769,7 @@ func newStartForm(c *Choices, env Env) *huh.Form {
 			huh.NewConfirm().Key("restore-confirm").
 				TitleFunc(func() string { return fmt.Sprintf("Restore Bear's original %q?", c.RestoreSlot) }, &c.RestoreSlot).
 				DescriptionFunc(func() string {
-					return fmt.Sprintf("Copies ~/Downloads/%s.original.theme back into Bear. You'll be asked for your password.", c.RestoreSlot)
+					return "Puts back the copy bearty saved before it changed anything. You'll be asked for your password."
 				}, &c.RestoreSlot).
 				Affirmative("Restore").Negative("Cancel").Value(&c.RestoreConfirm),
 		).WithHideFunc(func() bool { return !c.Restoring() }),
@@ -1111,7 +1111,7 @@ func newEditForm(c *Choices, env Env) *huh.Form {
 					}
 					return fmt.Sprintf("Replace %q?", c.Slot)
 				}, c).
-				Description("The originals are backed up to ~/Downloads. You'll be asked for your password.").
+				Description("bearty keeps a copy of the originals. You'll be asked for your password.").
 				Affirmative("Replace").Negative("Don't install").Value(&c.Confirm),
 		).WithHideFunc(func() bool { return !c.Installing() }),
 		huh.NewGroup(

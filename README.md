@@ -70,20 +70,22 @@ The typeface covers notes and headings. Bear's theme format has no font setting 
 
 Bear can't import custom themes, so bearty replaces one of Bear's built-in themes (and a second one for the dark version), then:
 
-1. Quits Bear, if you agree, so the new files take effect.
-2. Backs up the originals to `~/Downloads/<Theme>.original.theme`. Later installs keep that first backup.
-3. Downloads any fonts the theme needs and copies them, and the theme, into Bear. This uses `sudo`, so you'll be asked for your password.
+1. Downloads any fonts the theme needs, and saves Bear's original themes to `~/.config/bearty/originals`. Bear's code signature tells bearty which files are really Bear's, so a custom theme is never saved as an original, and originals changed by a Bear update are saved again. Backups that bearty 0.1.4 and earlier left in `~/Downloads` still work.
+2. Asks for your password (it uses `sudo`), then quits Bear, if you agree, so the new files take effect.
+3. Copies the fonts and the theme into Bear.
 4. Selects the theme in Bear for light mode, and the dark version for dark mode, so you don't have to pick it in Settings → Themes.
 5. If you say yes, sets Bear's own **Settings → Typography** to match (see below).
-6. Opens Bear again.
+6. Opens Bear again, even if something went wrong along the way.
 
 macOS may ask once whether your terminal may control Bear; bearty uses that to quit it the way ⌘Q does.
+
+If you see "Operation not permitted", macOS is stopping your terminal from changing other apps. Allow it in **System Settings → Privacy & Security → App Management** and try again.
 
 ### Fonts and switching themes
 
 Bear ignores the fonts inside theme files. It draws every theme with one set of **Settings → Typography** (text, headings and code fonts, size, line height and spacing), so picking another theme in Bear's own Themes pane changes the colors but never the font.
 
-bearty works around this. When you install, it asks **Use this theme's fonts in Bear?** and sets Typography to the theme's fonts and sizes. To switch between your themes later, fonts included, use **Switch Bear to a saved theme** (the first choice once you've installed a theme) or:
+bearty works around this. When you install, it asks **Use this theme's fonts in Bear?** and sets Typography to the theme's fonts and sizes. Anything the theme leaves at "Bear default", such as line width, goes back to your own setting from before bearty. To switch between your themes later, fonts included, use **Switch Bear to a saved theme** (the first choice once you've installed a theme) or:
 
 ```bash
 bearty use "Paper Pro"
@@ -95,7 +97,7 @@ Your own Typography settings, and which theme Bear had selected, are saved befor
 
 ### After a Bear update
 
-A Bear update puts back Bear's own themes and removes fonts bearty added. bearty keeps a copy of what it installed, notices when it's gone, and offers **Re-apply** as the first choice when you next run it. You can also run `bearty reapply`.
+A Bear update puts back Bear's own themes and removes fonts bearty added. bearty keeps a copy of every theme it installed, notices when any are gone, and offers **Re-apply** as the first choice when you next run it. That puts all of them back. You can also run `bearty reapply`.
 
 ### Capture and import
 
@@ -174,7 +176,7 @@ bearty use "Paper Pro"                        # switch Bear to an installed them
 bearty export "E-Paper" -o e-paper.theme      # write a .theme file (and e-paper-dark.theme)
 bearty capture "Solarized Light" --name Sol   # one of Bear's themes → a bearty theme
 bearty import ~/Downloads/shared.theme        # a .theme file → a bearty theme
-bearty reapply                                # put the last install back after a Bear update
+bearty reapply                                # put your themes back after a Bear update
 bearty restore Notes --remove-fonts           # put Bear's original back
 ```
 
@@ -188,7 +190,7 @@ To restore by hand instead:
 
 ```bash
 R="/Applications/Bear.app/Contents/Frameworks/BearCore.framework/Versions/A/Resources"
-sudo cp ~/Downloads/"Notes.original.theme" "$R/Notes.theme"
+sudo cp ~/.config/bearty/originals/"Notes.theme" "$R/Notes.theme"
 ```
 
 Change `Notes` to the theme you replaced. Reinstalling Bear also restores everything.
