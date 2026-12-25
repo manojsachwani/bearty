@@ -2,6 +2,8 @@
 
 A terminal UI for building custom themes for the [Bear](https://bear.app) notes app on macOS. Pick your colors and a typeface (handwriting, any font on your Mac, or any Google font, in any weight) and watch a live preview. Then install the theme into Bear in one step, with a dark version if you like, or export it as a `.theme` file. Every theme is kept in your library so you can edit it later, and you can capture any of Bear's own themes to start from.
 
+![bearty building a theme: choosing the paper, ink and typeface, then adding a dark version](assets/bearty-demo.gif)
+
 Built with [Bubble Tea](https://github.com/charmbracelet/bubbletea), [Huh](https://github.com/charmbracelet/huh), [Lip Gloss](https://github.com/charmbracelet/lipgloss), [Bubbles](https://github.com/charmbracelet/bubbles) and [Harmonica](https://github.com/charmbracelet/harmonica).
 
 ## Install
