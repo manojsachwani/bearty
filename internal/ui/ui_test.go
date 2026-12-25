@@ -327,3 +327,14 @@ func TestHeadingWeightCaption(t *testing.T) {
 	}
 	t.Error("Lamplight is missing")
 }
+
+func TestDarkPreviewWhileBrowsing(t *testing.T) {
+	c := defaults()
+	c.Mode, c.SavedSel = ModeEdit, "novella"
+	env := Env{Saved: library.Builtins}
+	m := model{choices: c, env: env, form: newStartForm(c, env), motion: &motion{off: true}}
+	next, _ := m.Update(tea.KeyPressMsg{Code: 't', Text: "t"})
+	if got := next.(model).previewOptions().Paper; got != "#241D18" {
+		t.Errorf("t should show Novella's dark paper, got %s", got)
+	}
+}

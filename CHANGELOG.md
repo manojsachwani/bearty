@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.7
+
+- Two new built-in themes for writing: **First Draft**, a typed manuscript in Courier Prime with red ribbon marks, and **Novella**, a page from a printed novel in Crimson Pro with indented paragraphs. Both have dark versions.
+- `t` now shows a theme's dark version while you browse saved themes, not only while you edit one.
+
 ## 0.1.6
 
 - Two new built-in themes: **Moss**, pale green paper with forest ink and terracotta accents in Literata, and **Lamplight**, dark blue paper with cream ink and amber headings in EB Garamond.

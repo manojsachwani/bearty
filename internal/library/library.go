@@ -144,6 +144,50 @@ var Builtins = []Saved{
 		Type:              theme.Typography{LineHeight: 1.5},
 		Builtin:           true,
 	},
+	{
+		// A typed manuscript: soft white paper, black ribbon ink and red
+		// ribbon marks, in Courier Prime with a narrow, open page.
+		Name:              "First Draft",
+		Paper:             "#F8F7F3",
+		Ink:               "#2B2A28",
+		Font:              "CourierPrime-Regular",
+		FontSource:        fonts.GoogleSource("Courier Prime"),
+		HeadingFont:       "CourierPrime-Bold",
+		HeadingFontSource: fonts.GoogleSourceStyle("Courier Prime", "700"),
+		Size:              19,
+		Headings:          theme.HeadingsBlack,
+		Lines:             "#E2E0D8",
+		Sidebar:           theme.SidebarColors{Background: "#ECEAE3", Text: "#3A3835", Icons: "#B3261E", Selected: "#2B2A28"},
+		NoteList:          theme.NoteListColors{Selected: "#ECEAE3"},
+		Accents:           theme.Accents{Links: "#B3261E", Markers: "#B3261E", Ticks: "#B3261E"},
+		Highlights:        theme.Highlights{Default: "#F6E27A"},
+		Type:              theme.Typography{LineHeight: 1.8, LineWidth: 56, ParagraphSpacing: 0.6},
+		HeadingScale:      1.1,
+		Dark:              theme.Dark{Mode: theme.DarkCustom, Paper: "#1C1B1A", Ink: "#E6E2D8"},
+		Builtin:           true,
+	},
+	{
+		// The page of a printed novel: cream paper, sepia ink and oxblood
+		// chapter titles in Crimson Pro, with indented paragraphs.
+		Name:              "Novella",
+		Paper:             "#F6EEDC",
+		Ink:               "#43352A",
+		Font:              "CrimsonPro-Regular",
+		FontSource:        fonts.GoogleSource("Crimson Pro"),
+		HeadingFont:       "CrimsonPro-SemiBold",
+		HeadingFontSource: fonts.GoogleSourceStyle("Crimson Pro", "600"),
+		Size:              22,
+		Headings:          "#7A2A2A",
+		Lines:             "#E4D8BF",
+		Sidebar:           theme.SidebarColors{Background: "#EBE0C8", Text: "#4A3B2F", Icons: "#7A2A2A", Selected: "#7A2A2A"},
+		NoteList:          theme.NoteListColors{Selected: "#EBE0C8"},
+		Accents:           theme.Accents{Links: "#2F5D6B", Markers: "#7A2A2A", Ticks: "#5C6B2E"},
+		Highlights:        theme.Highlights{Default: "#F0D48A"},
+		Type:              theme.Typography{LineHeight: 1.5, LineWidth: 64, ParagraphSpacing: 0.2, ParagraphIndent: 0.6},
+		HeadingScale:      1.2,
+		Dark:              theme.Dark{Mode: theme.DarkCustom, Paper: "#241D18", Ink: "#E8DAC2"},
+		Builtin:           true,
+	},
 }
 
 // Options converts the saved settings for the theme builder.
