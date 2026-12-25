@@ -56,14 +56,15 @@ func (p Pick) HeadingFont() string {
 	return p.PostScript
 }
 
-// Picks are the handwriting fonts offered first. PostScript names for the
-// Google ones come from each family's METADATA.pb.
+// Picks are the handwriting fonts offered first. PostScript names are the
+// ones inside the font files, which Bear looks fonts up by; Google's
+// METADATA.pb gets Indie Flower's wrong.
 var Picks = []Pick{
 	{Name: "Inkina", PostScript: InkinaPostScript, Source: SourceInkina},
 	{Name: "Caveat", PostScript: "Caveat-Regular", Source: GoogleSource("Caveat")},
 	{Name: "Patrick Hand", PostScript: "PatrickHand-Regular", Source: GoogleSource("Patrick Hand")},
 	{Name: "Kalam", PostScript: "Kalam-Regular", Source: GoogleSource("Kalam")},
-	{Name: "Indie Flower", PostScript: "IndieFlower-Regular", Source: GoogleSource("Indie Flower")},
+	{Name: "Indie Flower", PostScript: "IndieFlower", Source: GoogleSource("Indie Flower")},
 	{Name: "Gochi Hand", PostScript: "GochiHand-Regular", Source: GoogleSource("Gochi Hand")},
 	{Name: "Architects Daughter", PostScript: "ArchitectsDaughter-Regular", Source: GoogleSource("Architects Daughter")},
 	{Name: "Shadows Into Light", PostScript: "ShadowsIntoLight", Source: GoogleSource("Shadows Into Light")},

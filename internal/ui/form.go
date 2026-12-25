@@ -303,6 +303,13 @@ func (c *Choices) HeadingFontName() string {
 		_, name, _ := c.pickFont(p, c.HeadingStyle)
 		return name
 	}
+	if fam, ok := fonts.GoogleFamily(c.headingSource); ok {
+		label := fonts.StyleLabel(fonts.GoogleStyleOf(c.headingSource))
+		if fam == c.Font().Name { // a weight of the text font: the weight says it all
+			return label
+		}
+		return fam + " " + label
+	}
 	return c.HeadingFont
 }
 

@@ -173,8 +173,8 @@ func renderWindow(o theme.Options) string {
 	nav := make([]string, len(sampleNav))
 	for i, n := range sampleNav {
 		bg, iconFg, textFg := side.Background, side.Icons, side.Text
-		if i == 0 { // selected row: Bear draws it in the paper colour
-			bg, iconFg, textFg = side.Selected, paper, paper
+		if i == 0 { // selected row
+			bg, iconFg, textFg = side.Selected, o.SidebarSelectedText(), o.SidebarSelectedText()
 		}
 		if n.label == "" {
 			nav[i] = cell(textFg, bg, strings.Repeat(" ", sidebarWidth), false)
@@ -233,6 +233,13 @@ func contrastWarnings(o theme.Options) string {
 		{"Links", str("editor.link color"), str("base.background color"), 3},
 		{"Sidebar text", str("sidebar.text color"), str("sidebar.background color"), 4.5},
 		{"Note titles", str("notes.title color"), str("base.background color"), 4.5},
+		{"Note previews", str("notes.subtitle color"), str("base.background color"), 4.5},
+		{"Dates", str("notes.date color"), str("base.background color"), 4.5},
+		{"Selected note", str("notes.title color"), str("notes.selection background color"), 4.5},
+		{"Sidebar icons", str("sidebar.icon color"), str("sidebar.background color"), 3},
+		{"List markers", str("editor.list marker color"), str("base.background color"), 3},
+		{"To-do ticks", str("editor.task.check color"), str("base.background color"), 3},
+		{"Tags", str("editor.tag.text color"), str("editor.tag.background color"), 4.5},
 		{"Code", str("editor.code.text color"), str("editor.code.background color"), 4.5},
 	}
 	var lines []string

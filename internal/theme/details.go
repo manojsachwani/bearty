@@ -56,6 +56,38 @@ func (o Options) contrastText() string {
 	return Rule
 }
 
+// Contrast ratios the automatic colours reach (WCAG AA).
+const (
+	TextContrast = 4.5
+	IconContrast = 3.0
+)
+
+// secondaryText is quieter text, still readable on the paper.
+func (o Options) secondaryText() string {
+	return Readable(Mix(o.contrastText(), o.Paper, 0.45), o.Paper, TextContrast)
+}
+
+// selectionColor is the ink's tint behind selected text, made paler where
+// the text on it would be hard to read.
+func (o Options) selectionColor() string {
+	c := ""
+	for t := 0.80; t < 0.93; t += 0.02 {
+		if c = Mix(o.Ink, o.Paper, t); Contrast(o.Ink, c) >= TextContrast {
+			break
+		}
+	}
+	return c
+}
+
+// searchColor marks search matches: Bear's yellow, or the dark gold Bear's
+// Dark Notes uses where the text is light.
+func (o Options) searchColor() string {
+	if IsDark(o.Paper) {
+		return "#6F5D22"
+	}
+	return "#FFFA5E"
+}
+
 // depth moves a colour one step "into" the page: darker on light paper,
 // lighter on dark paper. Used for secondary backgrounds and selections.
 func (o Options) depth(c string, t float64) string {
@@ -108,26 +140,29 @@ func (o Options) CodeResolved() CodeColors {
 	if fontName == "" {
 		fontName = DefaultCodeFont
 	}
+	bg := or(c.Background, o.depth(o.Paper, 0.04))
+	auto := func(hex string) string { return Readable(hex, bg, TextContrast) }
 	return CodeColors{
 		Font:       fontName,
-		Background: or(c.Background, o.depth(o.Paper, 0.04)),
-		Text:       or(c.Text, o.contrastText()),
-		Comment:    or(c.Comment, def.Comment),
-		Constant:   or(c.Constant, def.Constant),
-		Number:     or(c.Number, def.Number),
-		String:     or(c.String, def.String),
-		Entity:     or(c.Entity, def.Entity),
-		Keyword:    or(c.Keyword, def.Keyword),
-		Function:   or(c.Function, def.Function),
-		Variable:   or(c.Variable, def.Variable),
+		Background: bg,
+		Text:       or(c.Text, auto(o.contrastText())),
+		Comment:    or(c.Comment, auto(def.Comment)),
+		Constant:   or(c.Constant, auto(def.Constant)),
+		Number:     or(c.Number, auto(def.Number)),
+		String:     or(c.String, auto(def.String)),
+		Entity:     or(c.Entity, auto(def.Entity)),
+		Keyword:    or(c.Keyword, auto(def.Keyword)),
+		Function:   or(c.Function, auto(def.Function)),
+		Variable:   or(c.Variable, auto(def.Variable)),
 	}
 }
 
 // TagResolved fills in the tag pill colours.
 func (o Options) TagResolved() TagColors {
+	bg := or(o.Tag.Background, Mix(o.Ink, o.Paper, 0.88))
 	return TagColors{
-		Background: or(o.Tag.Background, Mix(o.Ink, o.Paper, 0.88)),
-		Text:       or(o.Tag.Text, o.Ink),
+		Background: bg,
+		Text:       or(o.Tag.Text, Readable(o.Ink, bg, TextContrast)),
 	}
 }
 
