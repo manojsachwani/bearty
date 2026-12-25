@@ -32,7 +32,7 @@ Usage:
                                   turn one of Bear's themes into a bearty theme
   bearty import <file.theme> [--name <name>]
                                   turn a .theme file into a bearty theme
-  bearty reapply [--no-restart]   put back the last install after a Bear update
+  bearty reapply [--no-restart]   put back your themes after a Bear update
   bearty restore <bear theme> [--remove-fonts] [--keep-settings]
                                   put Bear's original theme back
   bearty help | version
@@ -77,14 +77,16 @@ func runCommand(name string, args []string) error {
 		if err != nil {
 			return err
 		}
-		in, haveRecord := install.LoadInstalled(installedPath())
+		rec := install.LoadRecord(installedPath())
 		for _, s := range slots {
 			mark := ""
-			switch {
-			case haveRecord && in.Light.Slot == s:
-				mark = "  ← " + in.Theme
-			case haveRecord && in.Dark != nil && in.Dark.Slot == s:
-				mark = "  ← " + in.Theme + " (dark)"
+			for _, in := range rec.All() {
+				switch {
+				case in.Light.Slot == s:
+					mark = "  ← " + in.Theme
+				case in.Dark != nil && in.Dark.Slot == s:
+					mark = "  ← " + in.Theme + " (dark)"
+				}
 			}
 			fmt.Println(s + mark)
 		}
@@ -264,7 +266,7 @@ func list() error {
 	if err != nil {
 		fmt.Fprintln(os.Stderr, warn, err)
 	}
-	in, haveRecord := install.LoadInstalled(installedPath())
+	rec := install.LoadRecord(installedPath())
 	for _, s := range saved {
 		var tags []string
 		if s.Builtin {
@@ -273,7 +275,10 @@ func list() error {
 		if s.Dark.Enabled() {
 			tags = append(tags, "has dark version")
 		}
-		if haveRecord && library.Slug(in.Theme) == library.Slug(s.Name) {
+		for _, in := range rec.All() {
+			if library.Slug(in.Theme) != library.Slug(s.Name) {
+				continue
+			}
 			where := in.Light.Slot
 			if in.Dark != nil {
 				where += ", dark in " + in.Dark.Slot
@@ -286,9 +291,9 @@ func list() error {
 		}
 		fmt.Println(line)
 	}
-	if haveRecord && in.Undone() {
+	if names := undoneNames(rec); names != "" {
 		fmt.Println()
-		fmt.Println(warn, "A Bear update removed", in.Theme+". Run `bearty reapply` to put it back.")
+		fmt.Println(warn, "A Bear update removed", names+". Run `bearty reapply` to put back what's missing.")
 	}
 	return nil
 }

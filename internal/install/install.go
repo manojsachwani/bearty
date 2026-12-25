@@ -8,6 +8,7 @@ package install
 import (
 	"bytes"
 	"fmt"
+	"io"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -43,57 +44,6 @@ func Slots() ([]string, error) {
 	return names, nil
 }
 
-// BackupPath is where the original slot theme is kept.
-func BackupPath(slot string) (string, error) {
-	home, err := os.UserHomeDir()
-	if err != nil {
-		return "", err
-	}
-	return filepath.Join(home, "Downloads", slot+".original.theme"), nil
-}
-
-// Backup copies the original slot theme to ~/Downloads once. A backup that
-// already exists is never overwritten, so re-installing keeps the real original.
-func Backup(slot string) (path string, created bool, err error) {
-	path, err = BackupPath(slot)
-	if err != nil {
-		return "", false, err
-	}
-	if _, err := os.Stat(path); err == nil {
-		return path, false, nil
-	}
-	b, err := os.ReadFile(filepath.Join(ThemesDir(), slot+".theme"))
-	if err != nil {
-		return "", false, err
-	}
-	return path, true, os.WriteFile(path, b, 0o644)
-}
-
-// Backups lists the slots that have an original saved by Backup.
-func Backups(slots []string) []string {
-	var have []string
-	for _, s := range slots {
-		if p, err := BackupPath(s); err == nil {
-			if _, err := os.Stat(p); err == nil {
-				have = append(have, s)
-			}
-		}
-	}
-	return have
-}
-
-// Restore copies the slot's backup back into Bear. The backup is kept.
-func Restore(slot string) error {
-	p, err := BackupPath(slot)
-	if err != nil {
-		return err
-	}
-	if _, err := os.Stat(p); err != nil {
-		return fmt.Errorf("no backup for %s at %s", slot, p)
-	}
-	return sudoCopy(p, filepath.Join(ThemesDir(), slot+".theme"))
-}
-
 // AddedFonts lists fonts bearty downloaded that are now inside Bear.app.
 // Everything bearty downloads is cached, so the cache is the record.
 func AddedFonts() []string {
@@ -123,9 +73,7 @@ func RemoveFonts(files []string) error {
 	for _, f := range files {
 		args = append(args, filepath.Join(FontsDir(), filepath.Base(f)))
 	}
-	cmd := exec.Command("sudo", args...)
-	cmd.Stdin, cmd.Stdout, cmd.Stderr = os.Stdin, os.Stdout, os.Stderr
-	return cmd.Run()
+	return sudo(args...)
 }
 
 // Theme replaces the slot's theme file with data.
@@ -164,10 +112,30 @@ func BearRunning() bool {
 }
 
 func sudoCopy(src, dst string) error {
-	cmd := exec.Command("sudo", "cp", src, dst)
-	cmd.Stdin, cmd.Stdout, cmd.Stderr = os.Stdin, os.Stdout, os.Stderr
-	if err := cmd.Run(); err != nil {
+	if err := sudo("cp", src, dst); err != nil {
 		return fmt.Errorf("copy to %s: %w", dst, err)
 	}
 	return nil
+}
+
+// Authorize asks for the user's password now, so a wrong one stops bearty
+// before it quits Bear. sudo remembers it for the copies that follow.
+func Authorize() error {
+	if err := sudo("-v"); err != nil {
+		return fmt.Errorf("bearty needs your password to change Bear: %w", err)
+	}
+	return nil
+}
+
+// sudo runs a command as root. macOS can stop even root from changing
+// another app, so that failure says which setting allows it.
+func sudo(args ...string) error {
+	var errOut bytes.Buffer
+	cmd := exec.Command("sudo", args...)
+	cmd.Stdin, cmd.Stdout, cmd.Stderr = os.Stdin, os.Stdout, io.MultiWriter(os.Stderr, &errOut)
+	err := cmd.Run()
+	if err != nil && strings.Contains(errOut.String(), "Operation not permitted") {
+		return fmt.Errorf("%w; macOS blocked the change. Allow your terminal in System Settings → Privacy & Security → App Management, then try again", err)
+	}
+	return err
 }

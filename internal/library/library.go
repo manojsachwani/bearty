@@ -56,14 +56,16 @@ type Saved struct {
 	Builtin bool `json:"-"`
 }
 
-// Builtins are always available, even before anything is saved.
+// Builtins are always available, even before anything is saved. Their text
+// colours are a little deeper than the designs they came from, so that all of
+// them pass bearty's own contrast check.
 var Builtins = []Saved{
 	{
 		// Sampled from the reference screenshots: grey-white e-paper, pumpkin
 		// ink, faint rules and the large handwriting size.
 		Name:       "E-Paper",
 		Paper:      "#F9F9F9",
-		Ink:        "#CF5624",
+		Ink:        "#BC4C1E",
 		Font:       fonts.InkinaPostScript,
 		FontSource: fonts.SourceInkina,
 		Size:       19,
@@ -76,7 +78,7 @@ var Builtins = []Saved{
 		// sidebar selection and navy note previews.
 		Name:       "Paper Pro",
 		Paper:      "#F7F7F5",
-		Ink:        "#CF5624",
+		Ink:        "#BC4C1E",
 		Font:       fonts.InkinaPostScript,
 		FontSource: fonts.SourceInkina,
 		Size:       19,
@@ -97,8 +99,8 @@ var Builtins = []Saved{
 		HeadingFont:       "PatrickHand-Regular",
 		HeadingFontSource: fonts.GoogleSource("Patrick Hand"),
 		Size:              24,
-		Headings:          "#1E7115",
-		Sidebar:           theme.SidebarColors{Background: "#C7ACAC", Text: "#3D4F74", Selected: "#AB744C"},
+		Headings:          "#185E11",
+		Sidebar:           theme.SidebarColors{Background: "#C7ACAC", Text: "#334264", Selected: "#AB744C"},
 		NoteList:          theme.NoteListColors{Selected: "#D1B3B3"},
 		Accents:           theme.Accents{Links: "#307C36", Markers: "#6913B7", Ticks: "#4B9120"},
 		Type:              theme.Typography{LineHeight: 1.4, LineWidth: 64, ParagraphSpacing: 0.4, ParagraphIndent: 0.2},

@@ -13,9 +13,14 @@ var Papers = []Swatch{
 	{"Blush", "#E4C3C3"},
 }
 
-// Inks are the text and accent colours, sampled from the reference screenshots.
+// Pumpkin is bearty's own colour, used for its logo and buttons.
+const Pumpkin = "#CF5624"
+
+// Inks are the text and accent colours, sampled from the reference
+// screenshots. The pumpkin ink is a shade deeper than the logo's so that text
+// reads well on white paper (WCAG 4.5:1).
 var Inks = []Swatch{
-	{"Pumpkin", "#CF5624"},
+	{"Pumpkin", "#BC4C1E"},
 	{"Navy", "#3D4F74"},
 	{"Plum", "#69395F"},
 	{"Clay", "#AB744C"},

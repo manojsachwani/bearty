@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.1.5
+
+- Bear's original themes are now kept in `~/.config/bearty/originals` instead of `~/Downloads`. bearty checks them against Bear's code signature, so it can no longer save one of its own themes as the original. Older backups in `~/Downloads` still work.
+- Originals are saved again after a Bear update changes them, and Restore no longer replaces a newer original with an older one.
+- Re-apply puts back every theme a Bear update removed, not just the last one installed. Themes installed with 0.1.4 or earlier are only tracked if they were the last one; switch to the others once with `bearty use` to add them.
+- Switching themes no longer carries over the last theme's line width, paragraph spacing or indent. Anything a theme doesn't set goes back to your own setting.
+- bearty asks for your password before it quits Bear, opens Bear again if an install fails, and only marks a theme as installed once it is.
+- The built-in themes and the pumpkin ink are slightly deeper, so they pass bearty's own contrast check. Themes you saved keep their colors.
+- If macOS blocks changes to Bear, bearty says which setting allows them.
+
 ## 0.1.4
 
 - One-step install: bearty quits Bear, installs the theme, selects it for light and dark mode, and opens Bear again.

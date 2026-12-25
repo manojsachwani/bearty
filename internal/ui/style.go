@@ -20,7 +20,7 @@ var (
 	uiMuted = lipgloss.Color("#B4B1BA") // descriptions, help
 	uiFaint = lipgloss.Color("#8A8794") // separators, hints; ≥ 4.5:1 on uiBg
 
-	pumpkin = lipgloss.Color(theme.Inks[0].Hex)
+	pumpkin = lipgloss.Color(theme.Pumpkin)
 	ember   = lipgloss.Color("#E8875A") // lighter pumpkin for text on uiBg
 	paperFg = lipgloss.Color("#F9F9F9")
 	errFg   = lipgloss.Color("#FF6B6B")

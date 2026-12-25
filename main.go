@@ -28,7 +28,7 @@ var ok, warn = "✓", "!"
 
 func init() {
 	if ui.Interactive() {
-		ok = lipgloss.NewStyle().Foreground(lipgloss.Color(theme.Inks[0].Hex)).Render(ok)
+		ok = lipgloss.NewStyle().Foreground(lipgloss.Color(theme.Pumpkin)).Render(ok)
 		warn = lipgloss.NewStyle().Foreground(lipgloss.Color("#E5B92E")).Render(warn)
 	}
 }
@@ -74,9 +74,7 @@ func runTUI(noMotion bool) error {
 		Version:          version,
 		NoMotion:         noMotion,
 	}
-	if in, ok := install.LoadInstalled(installedPath()); ok && in.Undone() {
-		env.Reapply = in.Theme
-	}
+	env.Reapply = undoneNames(install.LoadRecord(installedPath()))
 	var faces []fonts.Face
 	env.LoadFaces = func() []fonts.Face {
 		faces = fonts.Installed(fonts.Dirs(), install.FontsDir())
@@ -155,9 +153,8 @@ func restore(slot string, removeFonts, restoreSettings bool) error {
 		}
 	}
 	// bearty no longer has anything installed there to re-apply.
-	if in, ok := install.LoadInstalled(installedPath()); ok &&
-		(in.Light.Slot == slot || (in.Dark != nil && in.Dark.Slot == slot)) {
-		os.Remove(installedPath())
+	if err := install.SaveRecord(installedPath(), install.LoadRecord(installedPath()).WithoutSlot(slot)); err != nil {
+		return err
 	}
 	fmt.Println()
 	if install.BearRunning() {

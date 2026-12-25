@@ -32,7 +32,7 @@ var bearArt = []string{
 }
 
 var bearPalette = map[byte]string{
-	'o': theme.Inks[0].Hex, // pumpkin
+	'o': theme.Pumpkin, // pumpkin
 	'd': "#9E3C18",
 	'c': "#EFDEC4", // cream paper
 	'k': "#2F2F2F",
