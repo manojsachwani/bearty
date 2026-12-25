@@ -215,7 +215,7 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		case key.Matches(msg, globalKeys.About) && !m.typing():
 			m.about = true
 			return m, nil
-		case key.Matches(msg, globalKeys.Dark) && !m.typing() && m.choices.dark().Enabled():
+		case key.Matches(msg, globalKeys.Dark) && !m.typing() && m.previewChoices().dark().Enabled():
 			m.showDark = !m.showDark
 			return m, m.animate(nil)
 		case key.Matches(msg, globalKeys.Back) && !m.filtering():
@@ -526,6 +526,6 @@ func newHelp() help.Model {
 // keys shows the light/dark toggle only when there's a dark version.
 func (m model) keys() keys {
 	k := globalKeys
-	k.Dark.SetEnabled(m.choices.dark().Enabled())
+	k.Dark.SetEnabled(m.previewChoices().dark().Enabled())
 	return k
 }
