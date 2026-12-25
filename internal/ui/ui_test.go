@@ -298,12 +298,32 @@ func TestCaptureFromStartScreen(t *testing.T) {
 }
 
 func TestBuiltinsPassContrastCheck(t *testing.T) {
-	for _, b := range library.Builtins {
-		if w := contrastWarnings(b.Options()); w != "" {
-			t.Errorf("%s:\n%s", b.Name, w)
+	check := func(name string, o theme.Options) {
+		t.Helper()
+		if w := contrastWarnings(o); w != "" {
+			t.Errorf("%s:\n%s", name, w)
 		}
 	}
-	if w := contrastWarnings(defaults().Options()); w != "" {
-		t.Errorf("a new theme starts with warnings:\n%s", w)
+	for _, b := range library.Builtins {
+		check(b.Name, b.Options())
+		d := b.Dark
+		if !d.Enabled() {
+			d = theme.Dark{Mode: theme.DarkAuto}
+		}
+		check(b.Name+" dark", b.Options().DarkVariant(d))
 	}
+	check("a new theme", defaults().Options())
+}
+
+func TestHeadingWeightCaption(t *testing.T) {
+	for _, b := range library.Builtins {
+		if b.Name != "Lamplight" {
+			continue
+		}
+		if p := renderPreview(fromSaved(b, nil), b.Options()); !strings.Contains(p, "EB Garamond + SemiBold · 22pt") {
+			t.Errorf("caption is cut off or unclear:\n%s", p)
+		}
+		return
+	}
+	t.Error("Lamplight is missing")
 }

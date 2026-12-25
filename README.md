@@ -38,7 +38,7 @@ Start by creating a new theme, editing a saved one, capturing one of Bear's them
 | Dark | Use the theme in dark mode too, add an automatic dark version, or choose the dark paper and ink |
 | Save | Install into Bear, export a `.theme` file, both, or just save it |
 
-Anything left automatic is worked out from your paper and ink. The preview shows a note (with a highlight, a tag and a line of code), a small sidebar and note list, and warns when a color pair is hard to read. Press `t` to switch the preview between the light and dark versions.
+Anything left automatic is worked out from your paper and ink, and always kept readable. The preview shows a note (with a highlight, a tag and a line of code), a small sidebar and note list, and warns when a color pair is hard to read. Press `t` to switch the preview between the light and dark versions.
 
 Bear's note list has no background setting of its own; it always uses the paper color.
 
@@ -143,11 +143,13 @@ Every theme you finish is saved to `~/.config/bearty/themes/<name>.json` (or `$X
 
 Leave out anything you don't want to override.
 
-bearty ships with three built-in themes:
+bearty ships with five built-in themes:
 
 - **E-Paper:** grey-white paper, pumpkin ink, faint rules and large Inkina handwriting.
 - **Paper Pro:** warm paper, pumpkin Inkina ink and black headings, with a navy sidebar selection and navy note previews.
 - **All these things:** blush paper and navy ink with green headings, its own color for links, list markers and ticks, and Indie Flower text under Patrick Hand headings at 24pt.
+- **Moss:** pale green paper, deep forest ink and terracotta accents, set in Literata, with its own dark version.
+- **Lamplight:** dark blue paper, warm cream ink and amber headings in EB Garamond, for writing at night. It's dark in both light and dark mode.
 
 If you edit a built-in, your copy is saved under the same name and replaces it. Delete that file to get the original back.
 

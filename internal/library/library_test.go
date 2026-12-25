@@ -4,7 +4,6 @@ import (
 	"encoding/json"
 	"os"
 	"path/filepath"
-	"reflect"
 	"strings"
 	"testing"
 
@@ -94,70 +93,56 @@ func TestRegionColoursRoundTrip(t *testing.T) {
 	}
 }
 
-// Paper Pro was designed in Bear as a Red Graphite override; the built-in
-// must rebuild that file exactly.
-func TestPaperProMatchesOriginal(t *testing.T) {
-	want, err := os.ReadFile("testdata/paper-pro.theme")
-	if err != nil {
-		t.Fatal(err)
+// Paper Pro and All these things were designed in Bear. The built-ins must
+// still match those files, except for colours deepened to be readable and the
+// type settings, which came from Bear's preferences.
+func TestBuiltinsMatchTheirDesigns(t *testing.T) {
+	readable := map[string]bool{
+		"base.text color": true, "base.accent color": true, "base.selection color": true, "base.text secondary color": true,
+		"notes.title color": true, "notes.subtitle color": true, "notes.date color": true,
+		"sidebar.text color": true, "sidebar.text secondary color": true, "sidebar.background secondary color": true,
+		"sidebar.accent color": true, "sidebar.icon color": true, "sidebar.selected icon color": true,
+		"editor.text light color": true, "editor.headers.text color": true, "editor.task.check color": true,
+		"editor.tag.text color": true, "editor.tag.background color": true,
+		"editor.highlighter.default.background color": true,
 	}
-	var pro Saved
-	for _, b := range Builtins {
-		if b.Name == "Paper Pro" {
-			pro = b
+	settings := map[string]bool{
+		"editor.text size": true, "editor.text font": true, "editor.headers.font": true, "editor.line height multiplier": true,
+		"editor.line width multiplier": true, "editor.paragraph spacing multiplier": true, "editor.paragraph indent multiplier": true,
+	}
+	for name, file := range map[string]string{"Paper Pro": "paper-pro", "All these things": "all-these-things"} {
+		raw, err := os.ReadFile("testdata/" + file + ".theme")
+		if err != nil {
+			t.Fatal(err)
 		}
-	}
-	pro.Ink = "#CF5624" // the design's ink; the built-in's is deeper, for contrast
-	got, err := theme.Build(pro.Options()).JSON()
-	if err != nil {
-		t.Fatal(err)
-	}
-	var a, b any
-	json.Unmarshal(want, &a)
-	json.Unmarshal(got, &b)
-	if !reflect.DeepEqual(a, b) {
-		t.Errorf("Paper Pro differs from the original:\n%s", got)
-	}
-}
-
-// All these things was designed in Bear as a High Contrast override, with
-// its typography set in Bear's preferences. Colours must match the file;
-// the type settings come from those preferences.
-func TestAllTheseThingsMatchesOriginal(t *testing.T) {
-	raw, err := os.ReadFile("testdata/all-these-things.theme")
-	if err != nil {
-		t.Fatal(err)
-	}
-	var want map[string]any
-	json.Unmarshal(raw, &want)
-	editor := want["editor"].(map[string]any)
-	editor["text size"] = 24.0
-	editor["line height multiplier"] = 1.4
-	editor["line width multiplier"] = 64.0
-	editor["paragraph spacing multiplier"] = 0.4
-	editor["paragraph indent multiplier"] = 0.2
-	editor["headers"].(map[string]any)["font"] = "PatrickHand-Regular"
-
-	var b Saved
-	for _, s := range Builtins {
-		if s.Name == "All these things" {
-			b = s
+		var m map[string]any
+		if err := json.Unmarshal(raw, &m); err != nil {
+			t.Fatal(err)
 		}
-	}
-	b.Headings, b.Sidebar.Text = "#1E7115", "#3D4F74" // the design's; the built-in's are deeper, for contrast
-	out, err := theme.Build(b.Options()).JSON()
-	if err != nil {
-		t.Fatal(err)
-	}
-	var got map[string]any
-	json.Unmarshal(out, &got)
-	if !reflect.DeepEqual(want, got) {
-		for _, sec := range []string{"base", "notes", "sidebar", "placeholder", "editor"} {
-			if !reflect.DeepEqual(want[sec], got[sec]) {
-				w, _ := json.MarshalIndent(want[sec], "", " ")
-				g, _ := json.MarshalIndent(got[sec], "", " ")
-				t.Errorf("section %s differs:\nwant %s\n got %s", sec, w, g)
+		want := theme.Flatten(m)
+		var b Saved
+		for _, s := range Builtins {
+			if s.Name == name {
+				b = s
 			}
+		}
+		out, err := theme.Build(b.Options()).JSON()
+		if err != nil {
+			t.Fatal(err)
+		}
+		var g map[string]any
+		json.Unmarshal(out, &g)
+		got := theme.Flatten(g)
+		for k := range got {
+			if _, ok := want[k]; !ok && !settings[k] {
+				t.Errorf("%s: %s isn't in the design", name, k)
+			}
+		}
+		for k, w := range want {
+			if got[k] == w || readable[k] || settings[k] || strings.HasPrefix(k, "editor.code.syntax highlight.") {
+				continue
+			}
+			t.Errorf("%s: %s = %v, design has %v", name, k, got[k], w)
 		}
 	}
 }

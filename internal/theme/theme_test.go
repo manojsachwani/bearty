@@ -122,8 +122,8 @@ func TestOverrides(t *testing.T) {
 		t.Errorf("note list overrides: %+v", th.Notes)
 	}
 	// Unset note list fields stay derived.
-	if th.Notes.DateColor != Mix(Rule, o.Paper, 0.45) {
-		t.Errorf("date should be derived, got %s", th.Notes.DateColor)
+	if Contrast(th.Notes.DateColor, "#DDDDDD") < TextContrast {
+		t.Errorf("a derived date should read on the selected note, got %s", th.Notes.DateColor)
 	}
 }
 

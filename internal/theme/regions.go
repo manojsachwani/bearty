@@ -35,22 +35,49 @@ func (o Options) SidebarResolved() SidebarColors {
 	bg := or(o.Sidebar.Background, o.depth(o.Paper, 0.06))
 	return SidebarColors{
 		Background: bg,
-		Text:       or(o.Sidebar.Text, o.sidebarText()),
-		Icons:      or(o.Sidebar.Icons, o.Ink),
+		Text:       or(o.Sidebar.Text, Readable(o.sidebarText(), bg, TextContrast)),
+		Icons:      or(o.Sidebar.Icons, Readable(o.Ink, bg, IconContrast)),
 		// A step darker than whatever the sidebar is, so a custom background keeps a visible selection.
 		Selected: or(o.Sidebar.Selected, o.depth(bg, 0.085)),
 	}
 }
 
+// SidebarSelectedText is the text and icon colour of the selected sidebar
+// row: the paper colour, as Bear's own themes do it, unless that can't be
+// read on the row's background.
+func (o Options) SidebarSelectedText() string {
+	side := o.SidebarResolved()
+	for _, c := range []string{o.Paper, side.Text} {
+		if Contrast(c, side.Selected) >= TextContrast {
+			return c
+		}
+	}
+	return readableOn(side.Selected)
+}
+
 // NoteListResolved fills in every note list colour.
 func (o Options) NoteListResolved() NoteListColors {
-	secondary := Mix(o.contrastText(), o.Paper, 0.45)
+	title := or(o.NoteList.Title, o.HeadingColor())
+	selected := or(o.NoteList.Selected, o.selectedNote(title))
+	// Previews and dates are read on the paper and on the selected note.
+	secondary := Readable(o.secondaryText(), selected, TextContrast)
 	return NoteListColors{
-		Title:    or(o.NoteList.Title, o.HeadingColor()),
+		Title:    title,
 		Preview:  or(o.NoteList.Preview, secondary),
 		Date:     or(o.NoteList.Date, secondary),
-		Selected: or(o.NoteList.Selected, o.depth(o.Paper, 0.07)),
+		Selected: selected,
 	}
+}
+
+// selectedNote is a step into the page, taken more gently where the title
+// would be hard to read on it.
+func (o Options) selectedNote(title string) string {
+	for _, t := range []float64{0.07, 0.06, 0.05, 0.04, 0.03} {
+		if c := o.depth(o.Paper, t); Contrast(title, c) >= TextContrast {
+			return c
+		}
+	}
+	return o.depth(o.Paper, 0.02)
 }
 
 // Accents override the text-coloured details in notes. Empty fields follow

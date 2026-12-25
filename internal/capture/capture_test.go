@@ -5,6 +5,7 @@ import (
 	"path/filepath"
 	"testing"
 
+	"github.com/manojsachwani/bearty/internal/library"
 	"github.com/manojsachwani/bearty/internal/theme"
 )
 
@@ -32,14 +33,20 @@ func check(t *testing.T, path, dir string) {
 	}
 }
 
-// The two built-ins' original files capture back without needing Extra.
+// The built-ins capture back without needing Extra. The files two of them
+// were designed as predate bearty's readable colours, so those may use it.
 func TestCaptureBeartyThemes(t *testing.T) {
 	for _, f := range []string{"paper-pro.theme", "all-these-things.theme"} {
-		path := filepath.Join("..", "library", "testdata", f)
+		check(t, filepath.Join("..", "library", "testdata", f), "")
+	}
+	for _, b := range library.Builtins {
+		path := filepath.Join(t.TempDir(), b.Name+".theme")
+		if err := theme.Write(b.Options(), path); err != nil {
+			t.Fatal(err)
+		}
 		check(t, path, "")
-		s, _ := File(path, "", f)
-		if len(s.Extra) > 0 {
-			t.Errorf("%s: a bearty theme should capture with no extra keys, got %v", f, s.Extra)
+		if s, _ := File(path, "", b.Name); len(s.Extra) > 0 {
+			t.Errorf("%s: a bearty theme should capture with no extra keys, got %v", b.Name, s.Extra)
 		}
 	}
 }

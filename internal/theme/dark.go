@@ -35,11 +35,14 @@ func (o Options) DarkVariant(d Dark) Options {
 		v.Paper = or(d.Paper, v.Paper)
 		v.Ink = or(d.Ink, v.Ink)
 	}
+	if d.Mode != DarkCustom || ValidateHex(d.Ink) != nil { // a chosen ink is left alone
+		v.Ink = Readable(v.Ink, v.Paper, TextContrast)
+	}
 	lift := func(c string) string {
 		if ValidateHex(c) != nil {
 			return c
 		}
-		return AtLeastLightness(c, 0.62)
+		return Readable(AtLeastLightness(c, 0.62), v.Paper, TextContrast)
 	}
 	if ValidateHex(o.Headings) == nil {
 		v.Headings = lift(o.Headings)

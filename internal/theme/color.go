@@ -128,6 +128,26 @@ func FromHSL(h, s, l float64) string {
 	return rgb{ch(hk+1.0/3) * 255, ch(hk) * 255, ch(hk-1.0/3) * 255}.hex()
 }
 
+// Readable shifts a colour's lightness, keeping its hue, just far enough to
+// reach a contrast ratio on a background. A colour that already does is
+// returned as it is.
+func Readable(hex, bg string, ratio float64) string {
+	if Contrast(hex, bg) >= ratio {
+		return hex
+	}
+	h, s, l := ToHSL(hex)
+	step := -0.01 // darker on a light background
+	if readableOn(bg) != Rule {
+		step = 0.01
+	}
+	for l += step; l > 0 && l < 1; l += step {
+		if c := FromHSL(h, s, l); Contrast(c, bg) >= ratio {
+			return c
+		}
+	}
+	return readableOn(bg)
+}
+
 // AtLeastLightness raises a colour's lightness to l, keeping its hue, so it
 // reads on a dark background.
 func AtLeastLightness(hex string, l float64) string {

@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.1.6
+
+- Two new built-in themes: **Moss**, pale green paper with forest ink and terracotta accents in Literata, and **Lamplight**, dark blue paper with cream ink and amber headings in EB Garamond.
+- Automatic colors are now always readable: the selected sidebar row (it could be nearly invisible), note previews and dates, tags, sidebar icons, code and syntax highlighting, and dark versions. Colors you pick yourself are never changed.
+- The contrast warning also checks note previews, dates, the selected note, sidebar icons, list markers, to-do ticks and tags.
+- "All these things" has clearer to-do ticks, headings and selected sidebar row.
+- Fixed Indie Flower: bearty used the wrong name for it, so Bear could miss the font and themes using it were installed again on every switch.
+- Search matches in dark themes use a dark gold, so light text on them can be read.
+
+Themes you already installed pick up the new automatic colors the next time you run `bearty use`.
+
 ## 0.1.5
 
 - Bear's original themes are now kept in `~/.config/bearty/originals` instead of `~/Downloads`. bearty checks them against Bear's code signature, so it can no longer save one of its own themes as the original. Older backups in `~/Downloads` still work.

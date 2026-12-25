@@ -58,9 +58,9 @@ func TestPicksResolveOnGoogle(t *testing.T) {
 		if !ok {
 			continue
 		}
-		g, err := LookupGoogle(ctx, family)
-		if err != nil || g.PostScript != p.PostScript {
-			t.Errorf("%s: got %+v, %v; want PostScript %s", family, g, err, p.PostScript)
+		_, ps, err := FetchGoogleStyle(ctx, family, RegularStyle, t.TempDir())
+		if err != nil || ps != p.PostScript {
+			t.Errorf("%s: the font is called %q (%v), not %q", family, ps, err, p.PostScript)
 		}
 	}
 	if _, err := LookupGoogle(ctx, "Definitely Not A Real Font"); err == nil {
