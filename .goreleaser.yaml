@@ -41,6 +41,14 @@ homebrew_casks:
       owner: manojsachwani
       name: homebrew-taps
       token: "{{ .Env.HOMEBREW_TAP_GITHUB_TOKEN }}"
+    # brew uninstall --zap also removes the update notice and font cache. It
+    # leaves ~/.config/bearty, which holds people's themes and Bear's originals.
+    zap:
+      launchctl:
+        - com.manojsachwani.bearty
+      trash:
+        - ~/Library/LaunchAgents/com.manojsachwani.bearty.plist
+        - ~/Library/Caches/bearty
     hooks:
       post:
         install_steps: |

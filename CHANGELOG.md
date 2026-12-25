@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.8
+
+- `bearty notify on` tells you when a Bear update removes your themes, with one macOS notification per update. It's off unless you turn it on.
+- `bearty check` says whether Bear still has everything bearty installed.
+- A new demo in the README, showing the current themes.
+
 ## 0.1.7
 
 - Two new built-in themes for writing: **First Draft**, a typed manuscript in Courier Prime with red ribbon marks, and **Novella**, a page from a printed novel in Crimson Pro with indented paragraphs. Both have dark versions.
